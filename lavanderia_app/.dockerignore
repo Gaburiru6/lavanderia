@@ -1,0 +1,14 @@
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+.vscode/
+build/
+coverage/
+android/.gradle/
+android/local.properties
+android/.cxx/
+android/app/debug/
+android/app/release/
+test/
+*.iml

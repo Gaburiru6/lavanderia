@@ -71,11 +71,12 @@ lavanderia/
    ENABLE_DOCS=false
    ```
    *(Opcional: adicione `INITIAL_ADMIN_USERNAME` e `INITIAL_ADMIN_PASSWORD` ou crie o administrador pela tela inicial do app Web/Android no primeiro acesso).*
-3. Suba os containers:
+3. Suba os containers (o build multi-stage compila automaticamente a versão Web dentro do Docker):
    ```bash
    docker compose up -d --build
    ```
-4. Recomenda-se colocar um proxy reverso TLS/HTTPS (Caddy, Nginx ou Traefik) na frente das portas `8080` (Web) e `8000` (API).
+   > O container `web` (Nginx na porta `8080`) já faz proxy de `/api/` e `/health` na mesma origem, evitando bloqueios de CORS no navegador.
+4. Recomenda-se colocar um proxy reverso TLS/HTTPS (Caddy, Nginx ou Traefik) na frente da porta `8080` (e da porta `8000`, caso o app Android acesse diretamente).
 
 ---
 

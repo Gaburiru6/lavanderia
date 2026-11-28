@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -99,6 +100,12 @@ class _ApiUrlDialogState extends State<_ApiUrlDialog> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
+                  if (kIsWeb && Uri.base.hasAuthority)
+                    ActionChip(
+                      label: const Text('Mesma origem (Proxy Web)'),
+                      onPressed: () =>
+                          setState(() => _urlController.text = Uri.base.origin),
+                    ),
                   ActionChip(
                     label: const Text('Emulador (10.0.2.2:8000)'),
                     onPressed: () =>
