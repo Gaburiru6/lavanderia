@@ -1,0 +1,19 @@
+[project]
+name = "lavanderia-api"
+version = "1.1.0"
+description = "API profissional de gestão de lavanderia com autenticação JWT (clientes, peças, notas WhatsApp e dashboard de receitas)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy>=2.0.35",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "python-dotenv>=1.0.1",
+    "PyJWT>=2.9.0",
+    "argon2-cffi>=23.1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

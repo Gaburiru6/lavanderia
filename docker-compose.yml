@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lavanderia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lavanderia}
+      POSTGRES_DB: ${POSTGRES_DB:-lavanderia}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lavanderia} -d ${POSTGRES_DB:-lavanderia}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: Lavanderia AquaClean API
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-lavanderia}:${POSTGRES_PASSWORD:-lavanderia}@db:5432/${POSTGRES_DB:-lavanderia}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["*"]}
+      AUTO_SEED_DEMO: ${AUTO_SEED_DEMO:-true}
+      LAUNDRY_DISPLAY_NAME: ${LAUNDRY_DISPLAY_NAME:-Lavanderia AquaClean}
+      SECRET_KEY: ${SECRET_KEY:-}
+      SECRET_KEY_FILE: /app/data/.jwt_secret
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-720}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-30}
+      ENABLE_DOCS: ${ENABLE_DOCS:-false}
+      INITIAL_ADMIN_NAME: ${INITIAL_ADMIN_NAME:-Administrador}
+      INITIAL_ADMIN_USERNAME: ${INITIAL_ADMIN_USERNAME:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+    volumes:
+      - api_data:/app/data
+    ports:
+      - "8000:8000"
+
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+    volumes:
+      - ./lavanderia_app/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./lavanderia_app/build/web:/usr/share/nginx/html:ro
+
+volumes:
+  postgres_data:
+  api_data:
